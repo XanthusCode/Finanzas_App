@@ -21,6 +21,9 @@ namespace Finanzas.Infrastructure.Repositories
         public async Task<User?> GetByWhatsAppCodigoAsync(string codigo) =>
             await _db.Users.FirstOrDefaultAsync(u => u.WhatsAppCodigo == codigo && u.WhatsAppCodigoExpira > DateTime.UtcNow);
 
+        public async Task<User?> GetByPasswordResetTokenHashAsync(string tokenHash) =>
+            await _db.Users.FirstOrDefaultAsync(u => u.PasswordResetTokenHash == tokenHash);
+
         public async Task<bool> ExistsAsync(string email) =>
             await _db.Users.AnyAsync(u => u.Email == email.ToLower());
 

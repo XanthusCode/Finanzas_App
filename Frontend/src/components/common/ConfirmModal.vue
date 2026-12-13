@@ -30,40 +30,7 @@ function confirm() {
 </script>
 
 <style scoped>
-.overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(8, 12, 16, 0.75);
-  backdrop-filter: blur(4px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 500;
-}
-.modal {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-modal);
-  padding: 1.5rem;
-  width: 320px;
-  box-shadow: var(--shadow-pop);
-}
-.modal-title {
-  font-family: var(--ff-display);
-  font-weight: 600;
-  font-size: 1rem;
-  color: var(--text-primary);
-  margin-bottom: 0.5rem;
-}
-.modal-msg {
-  font-size: 0.78rem;
-  color: var(--text-secondary);
-  line-height: 1.7;
-  margin-bottom: 1.25rem;
-}
-.modal-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.5rem;
-}
+/* Título y mensaje juntos; las acciones más separadas */
+.modal { width: 320px; gap: 0.5rem; }
+.modal-msg { margin-bottom: 0.75rem; }
 </style>

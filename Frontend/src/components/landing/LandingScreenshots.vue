@@ -161,7 +161,7 @@ const BARRAS: [number, number][] = [[62, 48], [70, 55], [58, 40], [80, 62], [74,
 .panel { padding: 14px; border-radius: 14px; background: rgba(255, 255, 255, 0.035); border: 1px solid rgba(255, 255, 255, 0.06); }
 .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .kpi { display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 14px; background: rgba(255, 255, 255, 0.035); border: 1px solid rgba(255, 255, 255, 0.06); }
-.kpi-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.6rem; color: var(--l-sub); }
+.kpi-top { margin-bottom: 0; font-size: 0.6rem; color: var(--l-sub); }
 .kpi-top i { width: 20px; height: 20px; border-radius: 6px; background: color-mix(in srgb, var(--kc) 22%, transparent); }
 .kpi strong { font-size: 1.15rem; font-weight: 600; }
 .kpi strong.pos { color: var(--l-green); }

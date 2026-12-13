@@ -26,6 +26,7 @@ export interface Ingreso {
   mes: number
   anio: number
   cuentaId?: string
+  deudaId?: string
   frecuencia?: FrecuenciaIngreso
   diaPago?: number
   actualizadoEn?: string

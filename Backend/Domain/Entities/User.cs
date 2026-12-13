@@ -22,5 +22,10 @@ namespace Finanzas.Domain.Entities
 
         public string? WhatsAppCodigo { get; set; }
         public DateTime? WhatsAppCodigoExpira { get; set; }
+
+        // Recuperación de contraseña: se guarda solo el hash SHA-256 del token que va en el
+        // enlace del correo (si se filtra la BD, el enlace no sirve). Un solo uso, vence en 1 h.
+        public string? PasswordResetTokenHash { get; set; }
+        public DateTime? PasswordResetExpira { get; set; }
     }
 }

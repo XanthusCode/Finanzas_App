@@ -1,5 +1,6 @@
 using AutoMapper;
 using Finanzas.Application.DTOs;
+using Finanzas.Application.Exceptions;
 using Finanzas.Application.Interfaces;
 using Finanzas.Domain.Entities;
 
@@ -33,6 +34,9 @@ public class IngresosService(IIngresosRepository repo, IMapper mapper, ICuentaRe
     {
         var existente = await _repo.GetByIdAsync(id, userId);
         if (existente is null) return null;
+
+        if (existente.DeudaId is not null)
+            throw new ReglaNegocioException("Este ingreso viene de una deuda. Edítalo desde Deudas.");
 
         dto.CuentaId = await CuentaPropiaAsync(dto.CuentaId, userId);
         _mapper.Map(dto, existente);
@@ -76,6 +80,9 @@ public class IngresosService(IIngresosRepository repo, IMapper mapper, ICuentaRe
     {
         var existente = await _repo.GetByIdAsync(id, userId);
         if (existente is null) return false;
+
+        if (existente.DeudaId is not null)
+            throw new ReglaNegocioException("Este ingreso viene de una deuda. Elimínalo desde Deudas.");
 
         await _repo.DeleteAsync(id);
         return true;

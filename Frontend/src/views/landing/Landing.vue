@@ -23,7 +23,7 @@ import LandingScreenshots from '@/components/landing/LandingScreenshots.vue'
 import LandingFAQ from '@/components/landing/LandingFAQ.vue'
 import LandingCTA from '@/components/landing/LandingCTA.vue'
 import LandingFooter from '@/components/landing/LandingFooter.vue'
-import '@/assets/landing.css'
+import '@/assets/styles/landing.css'
 
 // Aparición suave de los bloques .reveal al entrar en pantalla
 const rootRef = ref<HTMLElement>()

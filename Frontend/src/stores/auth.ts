@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import axios from 'axios'
 import { api, perfilService } from '@/services/api'
-import { useCopiloto } from '@/composables/useCopiloto'
+import { useCopilot } from '@/composables/useCopilot'
 
 interface AuthResponse {
   token: string
@@ -60,6 +60,31 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
+  function errorMessage(err: unknown, fallback: string): string {
+    if (!axios.isAxiosError(err)) return fallback
+    if (err.response?.status === 429) return 'Demasiados intentos. Espera un minuto e inténtalo de nuevo.'
+    return err.response?.data?.message ?? fallback
+  }
+
+  // El backend responde igual exista o no la cuenta (no revela qué correos están registrados)
+  async function forgotPassword(email: string): Promise<string | null> {
+    try {
+      await api.post('/auth/forgot-password', { email })
+      return null
+    } catch (err) {
+      return errorMessage(err, 'No pudimos enviar el correo. Inténtalo de nuevo.')
+    }
+  }
+
+  async function resetPassword(token: string, newPassword: string): Promise<string | null> {
+    try {
+      await api.post('/auth/reset-password', { token, newPassword })
+      return null
+    } catch (err) {
+      return errorMessage(err, 'No pudimos cambiar la contraseña. Inténtalo de nuevo.')
+    }
+  }
+
   async function updateNombre(nombre: string): Promise<string | null> {
     try {
       const { data } = await perfilService.updateNombre(nombre)
@@ -73,8 +98,8 @@ export const useAuthStore = defineStore('auth', () => {
 
   function logout() {
     clearSession()
-    useCopiloto().limpiar()
+    useCopilot().limpiar()
   }
 
-  return { token, isAuthenticated, login, register, changePassword, updateNombre, logout }
+  return { token, isAuthenticated, login, register, changePassword, forgotPassword, resetPassword, updateNombre, logout }
 })

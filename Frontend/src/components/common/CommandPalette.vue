@@ -20,6 +20,9 @@
               @keydown.esc.prevent="cerrar"
             />
             <span v-if="buscando" class="palette-spinner" aria-hidden="true" />
+            <button v-if="query" class="search-clear" title="Limpiar" aria-label="Limpiar búsqueda" @click="query = ''">
+              <X :size="12" :stroke-width="2.2" />
+            </button>
             <kbd class="palette-kbd">Esc</kbd>
           </div>
 
@@ -98,8 +101,8 @@
 <script setup lang="ts">
 import { ref, computed, watch, nextTick, type Component } from 'vue'
 import { useRouter } from 'vue-router'
-import { Search, SearchX, ArrowDownRight, ArrowUpRight, CornerDownLeft, UserRound } from '@lucide/vue'
-import { menu } from '@/layouts/FullLayout/Sidebar/SidebarItems'
+import { Search, SearchX, ArrowDownRight, ArrowUpRight, CornerDownLeft, UserRound, X } from '@lucide/vue'
+import { menu } from '@/layouts/full-layout/sidebar/sidebarItems'
 import { busquedaService } from '@/services/api'
 import { useFinanceStore } from '@/stores/finance'
 import { fmtCOP } from '@/utils'
@@ -258,6 +261,8 @@ kbd, .palette-kbd {
   font-family: var(--ff-mono); font-size: 0.62rem; color: var(--text-secondary);
   background: var(--surface2); border: 1px solid var(--border-hover); border-radius: 5px;
 }
+
+.search-clear { position: static; transform: none; }
 
 /* Resultados */
 .palette-body { flex: 1; overflow-y: auto; padding: 0.4rem; }

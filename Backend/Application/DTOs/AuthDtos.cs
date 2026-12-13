@@ -22,6 +22,11 @@ namespace Finanzas.Application.DTOs
         [Required, ContrasenaSegura] string NewPassword);
     public record UpdateNombreDto(
         [Required(ErrorMessage = "Escribe tu nombre"), StringLength(80, ErrorMessage = "El nombre puede tener máximo 80 caracteres")] string Nombre);
+    public record ForgotPasswordDto(
+        [Required(ErrorMessage = "Escribe tu correo"), EmailAddress(ErrorMessage = "El correo no es válido"), StringLength(254)] string Email);
+    public record ResetPasswordDto(
+        [Required(ErrorMessage = "El enlace no es válido"), StringLength(128)] string Token,
+        [Required(ErrorMessage = "Escribe una contraseña"), ContrasenaSegura] string NewPassword);
     public record RecordatoriosPrefDto(bool Activos);
     public record WhatsAppEstadoDto(bool Vinculado);
     public record WhatsAppCodigoDto(string Codigo, DateTime ExpiraEn);

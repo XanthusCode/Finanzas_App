@@ -31,18 +31,16 @@ const formatted = computed(() =>
 }
 .kpi-label {
   font-size: 0.62rem;
+  font-weight: 400;
   color: var(--text-secondary);
   margin-bottom: 0.4rem;
 }
 .kpi-value {
   font-family: var(--ff-display);
   font-size: 1.3rem;
-  font-weight: 600;
-  color: var(--text-primary);
 }
 .kpi-sub {
   font-size: 0.65rem;
-  color: var(--text-muted);
   margin-top: 0.25rem;
 }
 </style>

@@ -1,0 +1,92 @@
+/* Piezas de layout que se repiten entre páginas: encabezado con acciones, banners, grillas de resumen y KPIs. */
+
+.header-left { display: flex; align-items: flex-end; gap: 1.25rem; flex-wrap: wrap; }
+.header-actions { display: flex; align-items: center; gap: 0.6rem; }
+
+/* ── Banner informativo (ej. "copiar fijos del mes anterior") ── */
+.recurrentes-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  padding: 0.6rem 0.85rem;
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--accent) 20%, transparent);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+.banner-left { display: flex; align-items: center; gap: 0.5rem; }
+.banner-actions { display: flex; align-items: center; gap: 0.35rem; flex-shrink: 0; }
+.banner-close {
+  display: flex;
+  align-items: center;
+  padding: 3px 5px;
+  background: none;
+  border: none;
+  border-radius: 4px;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color 0.15s;
+}
+.banner-close:hover { color: var(--text-primary); }
+
+/* ── Grilla de tarjetas resumen (3 columnas) ── */
+.resumen-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.85rem; margin-bottom: 1.5rem; }
+
+/* ── KPIs de cabecera (Gastos, Historial, Proyección, Categorías) ── */
+.kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.85rem; margin-bottom: 1rem; }
+.kpi-card {
+  display: flex;
+  flex-direction: column;
+  padding: 1.1rem 1.25rem 1.2rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+.kpi-top { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; }
+.kpi-icon {
+  --ca: var(--accent-strong);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  color: var(--ca);
+  background: color-mix(in srgb, var(--ca) 13%, transparent);
+}
+.kpi-label { font-size: 0.68rem; font-weight: 500; color: var(--text-subtle); }
+.kpi-value { font-family: var(--ff-mono); font-variant-numeric: tabular-nums; font-size: 1.45rem; font-weight: 600; color: var(--text-primary); }
+.kpi-sub { font-size: 0.68rem; color: var(--text-muted); margin-top: 0.3rem; }
+
+/* ── Mini-widgets de alerta del Dashboard (presupuestos, deudas) ── */
+.alerta-widget { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 1.25rem; box-shadow: var(--shadow-card); }
+.alerta-titulo { font-size: 0.66rem; font-weight: 500; color: var(--text-secondary); margin-bottom: 0.75rem; }
+.alerta-lista { display: flex; flex-direction: column; gap: 0.35rem; }
+.alerta-row { display: flex; justify-content: space-between; align-items: center; padding: 0.3rem 0.5rem; border-radius: 5px; font-size: 0.78rem; }
+.alerta-row.danger { background: color-mix(in srgb, var(--red) 8%, transparent); color: var(--red); }
+.alerta-cat { flex: 1; }
+.alerta-pct { font-weight: 600; font-size: 0.72rem; flex-shrink: 0; }
+.skeleton-alerta {
+  height: 28px;
+  margin-bottom: 0.35rem;
+  border-radius: 5px;
+  background: linear-gradient(90deg, var(--surface) 0%, var(--surface2) 50%, var(--surface) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+}
+
+@media (max-width: 900px) {
+  .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 768px) {
+  .resumen-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 500px) {
+  .header-left, .header-actions { width: 100%; }
+  .resumen-grid { grid-template-columns: 1fr; }
+}

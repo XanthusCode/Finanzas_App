@@ -9,7 +9,7 @@
 </template>
 
 <script setup lang="ts">
-import FullLayout from '@/layouts/FullLayout/FullLayout.vue'
+import FullLayout from '@/layouts/full-layout/FullLayout.vue'
 import ToastContainer from '@/components/common/ToastContainer.vue'
 import { RouterView } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'

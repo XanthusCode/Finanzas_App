@@ -128,8 +128,6 @@ async function copiarRecurrentes() {
 .btn-hero { min-height: 46px; padding: 0.7rem 1.4rem; font-size: 0.86rem; border-radius: 12px; text-decoration: none; margin-top: 0.75rem; }
 .hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; }
 .hero-actions .btn-hero { margin-top: 0.6rem; }
-.btn-ghost { background: transparent; border-color: transparent; }
-.btn-ghost:hover:not(:disabled) { background: var(--surface2); border-color: var(--border); }
 .spin { animation: spin 0.9s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 

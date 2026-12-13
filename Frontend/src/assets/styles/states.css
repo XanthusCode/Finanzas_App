@@ -1,0 +1,61 @@
+/* Estados de carga y vacíos. */
+
+/* ── Skeletons de carga (pulso suave) ── */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+}
+.skeleton::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--text-primary) 5%, transparent) 50%, transparent 100%);
+  transform: translateX(-100%);
+  animation: skeletonShimmer 1.4s ease-in-out infinite;
+}
+.skeleton-line {
+  display: block;
+  height: 10px;
+  border-radius: 99px;
+  background: var(--surface2);
+}
+@keyframes skeletonShimmer { to { transform: translateX(100%); } }
+
+/* Lista de filas fantasma mientras carga (cada vista puede cambiar la altura) */
+.loading-list { display: flex; flex-direction: column; gap: 0.5rem; }
+.skeleton-row {
+  height: 52px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(90deg, var(--surface) 0%, var(--surface2) 50%, var(--surface) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+}
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+/* ── Estado vacío de una sección ── */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 4rem 1rem 3rem;
+  text-align: center;
+}
+.empty-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 0.4rem;
+  border-radius: 999px;
+  color: var(--text-secondary);
+  background: var(--surface2);
+}
+.empty-state-title { font-size: 0.88rem; font-weight: 500; color: var(--text-primary); }
+.empty-state-sub { font-size: 0.72rem; color: var(--text-muted); max-width: 340px; }
+
+/* Mensaje vacío en una línea dentro de una tarjeta */
+.empty { font-size: 0.75rem; color: var(--text-muted); padding: 1.25rem 0; text-align: center; }

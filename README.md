@@ -47,7 +47,7 @@ Backend/
   Infrastructure/  AppDbContext (EF Core) y repositorios
   API/             Controllers, Program.cs, configuración
 Frontend/
-  src/views/       Páginas (Dashboard, Gastos, Cuentas, Cuotas, Metas, landing…)
+  src/views/       Páginas, una carpeta por página (dashboard/, expenses/, accounts/, installments/, goals/, landing/…)
   src/components/  Componentes por dominio + comunes y gráficos
   src/stores/      Pinia (auth, finance)
   src/services/    api.ts (axios con interceptores JWT)

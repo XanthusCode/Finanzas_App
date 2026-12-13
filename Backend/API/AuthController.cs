@@ -31,6 +31,24 @@ public class AuthController(AuthService authService) : ControllerBase
         return Ok(data);
     }
 
+    // Responde 204 siempre (exista o no el correo) para no revelar qué cuentas existen.
+    [EnableRateLimiting("auth")]
+    [HttpPost("forgot-password")]
+    public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordDto dto)
+    {
+        await _authService.ForgotPasswordAsync(dto);
+        return NoContent();
+    }
+
+    [EnableRateLimiting("auth")]
+    [HttpPost("reset-password")]
+    public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordDto dto)
+    {
+        var (ok, error) = await _authService.ResetPasswordAsync(dto);
+        if (!ok) return BadRequest(new { message = error });
+        return NoContent();
+    }
+
     [Authorize]
     [EnableRateLimiting("auth")]
     [HttpPut("password")]

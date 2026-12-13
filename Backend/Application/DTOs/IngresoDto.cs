@@ -11,6 +11,7 @@ namespace Finanzas.Application.DTOs
         public int Anio { get; set; }
         public bool EsRecurrente { get; set; }
         public Guid? CuentaId { get; set; }
+        public Guid? DeudaId { get; set; }
         public string? Frecuencia { get; set; }
         public int? DiaPago { get; set; }
         public DateTime? ActualizadoEn { get; set; }

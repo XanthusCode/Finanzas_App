@@ -1,0 +1,19 @@
+/* Transiciones de <Transition name="..."> compartidas. */
+
+/* Formulario que aparece arriba de una lista */
+.form-slide-enter-active { transition: opacity 0.22s ease, transform 0.22s ease; }
+.form-slide-leave-active { transition: opacity 0.18s ease, transform 0.18s ease; }
+.form-slide-enter-from,
+.form-slide-leave-to { opacity: 0; transform: translateY(-8px); }
+
+/* Banner que entra/sale */
+.banner-slide-enter-active { transition: opacity 0.2s ease, transform 0.2s ease; }
+.banner-slide-leave-active { transition: opacity 0.15s ease, transform 0.15s ease; }
+.banner-slide-enter-from,
+.banner-slide-leave-to { opacity: 0; transform: translateY(-6px); }
+
+/* Menú desplegable */
+.menu-enter-active { transition: opacity 0.14s ease, transform 0.14s var(--ease-out); }
+.menu-leave-active { transition: opacity 0.1s ease; }
+.menu-enter-from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+.menu-leave-to { opacity: 0; }

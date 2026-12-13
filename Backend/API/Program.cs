@@ -208,6 +208,8 @@ using (var scope = app.Services.CreateScope())
     db.Database.ExecuteSqlRaw("""
         ALTER TABLE "Users" ADD COLUMN IF NOT EXISTS "RecurrentesCopiadosHasta" integer NULL;
         ALTER TABLE "Gastos" ADD COLUMN IF NOT EXISTS "GeneradoAuto" boolean NOT NULL DEFAULT FALSE;
+        ALTER TABLE "Users" ADD COLUMN IF NOT EXISTS "PasswordResetTokenHash" text NULL;
+        ALTER TABLE "Users" ADD COLUMN IF NOT EXISTS "PasswordResetExpira" timestamp with time zone NULL;
         
         """);
 }
