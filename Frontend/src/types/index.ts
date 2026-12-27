@@ -163,6 +163,9 @@ export interface MovimientoCuenta {
 
 // Línea del historial unificado de una cuenta (movimiento manual + ingreso + gasto)
 export interface LineaCuenta {
+  id: string
+  transferenciaId?: string
+  deudaId?: string
   tipo: 'MOVIMIENTO' | 'INGRESO' | 'GASTO'
   monto: number // firmado
   descripcion?: string

@@ -160,7 +160,9 @@ export const cuentasService = {
   crearMovimiento: (id: string, monto: number, descripcion?: string) =>
     api.post<Cuenta>(`/cuentas/${id}/movimientos`, { monto, descripcion }),
   transferir: (origenId: string, destinoId: string, monto: number, descripcion?: string) =>
-    api.post(`/cuentas/transferencias`, { origenId, destinoId, monto, descripcion })
+    api.post(`/cuentas/transferencias`, { origenId, destinoId, monto, descripcion }),
+  deleteMovimiento: (id: string) =>
+    api.delete(`/cuentas/movimientos/${id}`),
 }
 
 export const perfilService = {

@@ -67,6 +67,9 @@ namespace Finanzas.Application.DTOs
     // ingresos y gastos asignados a esa cuenta (todos afectan el saldo).
     public class LineaCuentaDto
     {
+        public Guid Id { get; set; }
+        public Guid? TransferenciaId { get; set; }
+        public Guid? DeudaId { get; set; }
         public string Tipo { get; set; } = string.Empty; // MOVIMIENTO | INGRESO | GASTO
         public decimal Monto { get; set; }               // firmado: + suma al saldo, - resta
         public string? Descripcion { get; set; }

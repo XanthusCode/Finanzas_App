@@ -103,10 +103,13 @@ namespace Finanzas.Infrastructure.Repositories
                 .Where(m => m.CuentaId == cuentaId)
                 .Select(m => new LineaCuentaDto
                 {
-                    Tipo        = "MOVIMIENTO",
-                    Monto       = m.Monto,
+                    Id = m.Id,
+                    TransferenciaId = m.TransferenciaId,
+                    DeudaId = m.DeudaId,
+                    Tipo = "MOVIMIENTO",
+                    Monto = m.Monto,
                     Descripcion = m.Descripcion,
-                    Fecha       = m.Fecha
+                    Fecha = m.Fecha
                 })
                 .ToListAsync();
 
@@ -167,6 +170,28 @@ namespace Finanzas.Infrastructure.Repositories
         {
             var movimientos = await _db.MovimientosCuenta
                 .Where(m => m.DeudaId == deudaId)
+                .ToListAsync();
+
+            if (movimientos.Count > 0)
+            {
+                _db.MovimientosCuenta.RemoveRange(movimientos);
+                await _db.SaveChangesAsync();
+            }
+        }
+
+        public async Task<MovimientoCuenta?> GetMovimientoByIdAsync(Guid id) =>
+            await _db.MovimientosCuenta.FirstOrDefaultAsync(m => m.Id == id);
+
+        public async Task DeleteMovimientoAsync(MovimientoCuenta movimiento)
+        {
+            _db.MovimientosCuenta.Remove(movimiento);
+            await _db.SaveChangesAsync();
+        }
+
+        public async Task DeleteMovimientosByTransferenciaIdAsync(Guid transferenciaId)
+        {
+            var movimientos = await _db.MovimientosCuenta
+                .Where(m => m.TransferenciaId == transferenciaId)
                 .ToListAsync();
 
             if (movimientos.Count > 0)

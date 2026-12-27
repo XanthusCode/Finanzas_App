@@ -16,5 +16,8 @@ namespace Finanzas.Application.Interfaces
         Task<MovimientoCuenta> AddMovimientoAsync(MovimientoCuenta movimiento);
         Task AddTransferenciaAsync(MovimientoCuenta retiro, MovimientoCuenta deposito);
         Task DeleteMovimientosByDeudaIdAsync(Guid deudaId);
+        Task<MovimientoCuenta?> GetMovimientoByIdAsync(Guid id);
+        Task DeleteMovimientoAsync(MovimientoCuenta movimiento);
+        Task DeleteMovimientosByTransferenciaIdAsync(Guid transferenciaId);
     }
 }

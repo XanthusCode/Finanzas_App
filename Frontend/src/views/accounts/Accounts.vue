@@ -181,6 +181,12 @@
                 <span :class="m.monto >= 0 ? 'total-pos' : 'total-neg'">{{ m.monto >= 0 ? '+' : '' }}{{ fmt(m.monto) }}</span>
                 <span class="mov-row-saldo">{{ fmt(m.saldoTras) }}</span>
               </span>
+              <!-- Hueco fijo en todas las filas: así los montos quedan alineados haya botón o no -->
+              <span class="mov-row-action">
+                <button v-if="m.tipo === 'MOVIMIENTO' && !m.deudaId" class="icon-btn icon-btn--danger" title="Eliminar" aria-label="Eliminar movimiento" @click="pedirBorrarMovimiento(m)">
+                  <Trash2 :size="14" :stroke-width="1.9" />
+                </button>
+              </span>
             </div>
           </div>
           </div>
@@ -252,6 +258,13 @@
       message="Se eliminará la cuenta y dejará de contarse en tu total. Esta acción no se puede deshacer."
       @confirm="confirmDelete"
     />
+
+    <ConfirmModal
+      v-model="showConfirmMov"
+      title="Eliminar movimiento"
+      :message="mensajeBorrarMov"
+      @confirm="confirmarBorrarMovimiento"
+    />
   </div>
 </template>
 
@@ -316,6 +329,14 @@ const editando = ref<Cuenta | null>(null)
 const showConfirm = ref(false)
 const pendingId = ref<string | null>(null)
 
+const showConfirmMov = ref(false)
+const movPendiente = ref<LineaCuenta | null>(null)
+
+const mensajeBorrarMov = computed(() => 
+  movPendiente.value?.transferenciaId
+    ? 'Este movimiento es parte de una transferencia: también se borrará en la otra cuenta y ambos saldos volverán a como estaban'
+    : 'Se quitará del historial y el saldo de la cuenta cambiará. Esta acción no se puede deshacer.') 
+
 const form = reactive({
   nombre: '',
   tipo: 'EFECTIVO' as TipoCuenta,
@@ -374,6 +395,11 @@ function eliminar(c: Cuenta) {
   showConfirm.value = true
 }
 
+function pedirBorrarMovimiento(m: LineaCuenta) {
+  movPendiente.value = m
+  showConfirmMov.value = true
+}
+
 async function confirmDelete() {
   if (!pendingId.value) return
   try {
@@ -384,6 +410,22 @@ async function confirmDelete() {
     toast.error('No se pudo eliminar la cuenta')
   } finally {
     pendingId.value = null
+  }
+}
+
+async function confirmarBorrarMovimiento() {
+  if (!movPendiente.value) return
+  const linea = movPendiente.value
+  try {
+    await cuentasService.deleteMovimiento(linea.id)
+    movHistorial.value = movHistorial.value.filter(m => m.id !== linea.id)
+    await cargar()
+    movCuenta.value = cuentas.value.find(c => c.id === movCuentaId.value) ?? null
+    toast.success('Movimiento eliminado')
+  } catch (err: any) {
+    toast.error(err?.response?.data?.message || 'No se pudo eliminar el movimiento')
+  } finally {
+    movPendiente.value = null
   }
 }
 
@@ -642,7 +684,17 @@ onMounted(cargar)
 }
 @keyframes movSpin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .mov-spinner { animation-duration: 1.6s; } }
-.mov-row-main { min-width: 0; }
+.mov-row-main { min-width: 0; flex: 1; }
+.mov-historial-row { align-items: center; }
+.mov-row-action { width: 26px; flex-shrink: 0; display: flex; justify-content: flex-end; }
+.mov-row-action .icon-btn { width: 26px; height: 26px; }
+/* Solo en equipos con mouse: el 🗑️ aparece al pasar sobre la fila o al llegar con Tab.
+   En celular (sin hover) se queda siempre visible, si no no habría forma de borrar. */
+@media (hover: hover) {
+  .mov-row-action .icon-btn { opacity: 0; transition: opacity 0.15s ease; }
+  .mov-historial-row:hover .mov-row-action .icon-btn,
+  .mov-row-action .icon-btn:focus-visible { opacity: 1; }
+}
 .mov-row-nums { display: flex; flex-direction: column; align-items: flex-end; white-space: nowrap; }
 .mov-row-saldo { font-size: 0.62rem; color: var(--text-muted); }
 .mov-tag {

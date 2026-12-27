@@ -1,7 +1,8 @@
 using Finanzas.Application.DTOs;
-using Finanzas.Application.Services;
-using Microsoft.AspNetCore.Mvc;
 using Finanzas.Application.Exceptions;
+using Finanzas.Application.Services;
+using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Mvc;
 
 namespace Finanzas.API;
 
@@ -66,6 +67,20 @@ public class CuentasController(CuentaService service) : BaseController
         {
             await _service.TransferirAsync(dto, UserId);
             return NoContent();
+        }
+        catch (ReglaNegocioException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+
+    [HttpDelete("movimientos/{id:guid}")]
+    public async Task<IActionResult> DeleteMovimiento(Guid id)
+    {
+        try
+        {
+            var ok = await _service.DeleteMovimientoAsync(id, UserId);
+            return ok ? NoContent() : NotFound();
         }
         catch (ReglaNegocioException ex)
         {

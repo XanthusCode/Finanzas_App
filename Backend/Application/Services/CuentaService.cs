@@ -3,6 +3,7 @@ using Finanzas.Application.DTOs;
 using Finanzas.Application.Exceptions;
 using Finanzas.Application.Interfaces;
 using Finanzas.Domain.Entities;
+using System.Diagnostics.Eventing.Reader;
 
 namespace Finanzas.Application.Services
 {
@@ -150,6 +151,30 @@ namespace Finanzas.Application.Services
             if (cuenta is null) return null;
 
             return await _repo.GetLedgerAsync(cuentaId, userId);
+        }
+
+        public async Task<bool> DeleteMovimientoAsync(Guid movimientoId, Guid userId)
+        {
+            var movimiento = await _repo.GetMovimientoByIdAsync(movimientoId);
+            if (movimiento is null) return false;
+
+            var cuenta = await _repo.GetByIdAsync(movimiento.CuentaId, userId);
+            if (cuenta is null) return false;
+
+            if (movimiento.DeudaId is not null)
+                throw new ReglaNegocioException("Este movimiento viene de una deuda. Elimínalo desde Deudas.");
+
+
+            if (movimiento.TransferenciaId is Guid tid)
+            {
+                await _repo.DeleteMovimientosByTransferenciaIdAsync(tid);
+            }
+            else
+            {
+                await _repo.DeleteMovimientoAsync(movimiento);
+            }
+
+            return true;
         }
     }
 }
