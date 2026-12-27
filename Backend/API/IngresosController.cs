@@ -1,6 +1,7 @@
 using Finanzas.Application.DTOs;
 using Finanzas.Application.Services;
 using Microsoft.AspNetCore.Mvc;
+using Finanzas.Application.Exceptions;
 
 namespace Finanzas.API;
 
@@ -27,17 +28,29 @@ public class IngresosController(IngresosService service) : BaseController
     [HttpPut("{id:guid}")]
     public async Task<IActionResult> Update(Guid id, [FromBody] EditarIngresoDto dto)
     {
-        var actualizada = await _service.UpdateAsync(id, dto, UserId);
-        if (actualizada is null) return NotFound();
-        return Ok(actualizada);
+        try{
+            var actualizada = await _service.UpdateAsync(id, dto, UserId);
+            if (actualizada is null) return NotFound();
+            return Ok(actualizada);
+        }
+        catch (ReglaNegocioException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        } 
     }
 
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> Delete(Guid id)
     {
-        var eliminado = await _service.DeleteAsync(id, UserId);
-        if (!eliminado) return NotFound();
-        return NoContent();
+        try{
+            var eliminado = await _service.DeleteAsync(id, UserId);
+            if (!eliminado) return NotFound();
+            return NoContent();
+        }
+        catch (ReglaNegocioException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        } 
     }
 
     [HttpPost("copiar-recurrentes")]

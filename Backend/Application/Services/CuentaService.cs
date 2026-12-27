@@ -1,5 +1,6 @@
 using AutoMapper;
 using Finanzas.Application.DTOs;
+using Finanzas.Application.Exceptions;
 using Finanzas.Application.Interfaces;
 using Finanzas.Domain.Entities;
 
@@ -88,6 +89,48 @@ namespace Finanzas.Application.Services
             result.Saldo = saldos.GetValueOrDefault(cuentaId);
             result.TieneMovimientos = true;
             return result;
+        }
+
+        public async Task TransferirAsync(CrearTransferenciaDto dto, Guid userId)
+        {
+            if(dto.OrigenId == dto.DestinoId)
+            {
+                throw new ReglaNegocioException("Elige dos cuentas distintas para transferir");
+            }
+
+            var origen = await _repo.GetByIdAsync(dto.OrigenId, userId);
+            if (origen is null || !origen.Activa)
+                throw new ReglaNegocioException("La cuenta de origen no existe.");
+            
+            var destino = await _repo.GetByIdAsync(dto.DestinoId, userId);
+            if (destino is null || !destino.Activa)
+                throw new ReglaNegocioException("La cuenta de destino no existe.");
+
+            // Validación 4: no transferir más de lo que hay
+            var saldos = await _repo.GetSaldosAsync(userId);   
+            var disponible = saldos.GetValueOrDefault(dto.OrigenId);        
+            if (disponible < dto.Monto)                                  
+                throw new ReglaNegocioException($"No tienes suficiente saldo en {origen.Nombre}. Disponible: {disponible:N0}.");
+
+            var transferenciaId = Guid.NewGuid();
+
+            var retiro = new MovimientoCuenta
+            {
+                CuentaId = origen.Id,                                            
+                Monto = -dto.Monto,                                           
+                Descripcion = dto.Descripcion ?? $"Transferencia a {destino.Nombre}", 
+                TransferenciaId = transferenciaId                                       
+            };
+
+            var deposito = new MovimientoCuenta
+            {
+                CuentaId = destino.Id,                                            
+                Monto = dto.Monto,                                         
+                Descripcion = dto.Descripcion ?? $"Transferencia de {origen.Nombre}", 
+                TransferenciaId = transferenciaId                                      
+            };
+
+            await _repo.AddTransferenciaAsync(retiro, deposito);
         }
 
         public async Task<IEnumerable<MovimientoCuentaDto>?> GetMovimientosAsync(Guid cuentaId, Guid userId)

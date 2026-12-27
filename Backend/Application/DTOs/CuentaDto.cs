@@ -48,6 +48,17 @@ namespace Finanzas.Application.DTOs
         // Firmado: positivo = depósito, negativo = retiro
         [Range(-9999999999.99, 9999999999.99)]
         public decimal Monto { get; set; }
+
+        [StringLength(150)]
+        public string? Descripcion { get; set; }
+    }
+
+    public class CrearTransferenciaDto
+    {
+        public Guid OrigenId { get; set; }
+        public Guid DestinoId { get; set; }
+        [Range(0.01, 9999999999.99, ErrorMessage = "El monto debe ser mayor a $0")]
+        public decimal Monto { get; set; }
         [StringLength(150)]
         public string? Descripcion { get; set; }
     }

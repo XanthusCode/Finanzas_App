@@ -158,7 +158,9 @@ export const cuentasService = {
   getMovimientos: (id: string) =>
     api.get<LineaCuenta[]>(`/cuentas/${id}/movimientos`),
   crearMovimiento: (id: string, monto: number, descripcion?: string) =>
-    api.post<Cuenta>(`/cuentas/${id}/movimientos`, { monto, descripcion })
+    api.post<Cuenta>(`/cuentas/${id}/movimientos`, { monto, descripcion }),
+  transferir: (origenId: string, destinoId: string, monto: number, descripcion?: string) =>
+    api.post(`/cuentas/transferencias`, { origenId, destinoId, monto, descripcion })
 }
 
 export const perfilService = {

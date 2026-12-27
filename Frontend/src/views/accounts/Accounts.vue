@@ -5,10 +5,16 @@
         <div class="section-label">Finanzas</div>
         <h1 class="page-title">Cuentas</h1>
       </div>
-      <button class="btn btn-primary btn-new-account" @click="abrirForm()">
-        <Plus :size="15" :stroke-width="2.4" />
-        Nueva cuenta
-      </button>
+      <div class="header-actions">
+        <button v-if="cuentas.length >= 2" class="btn btn-new-account" @click="abrirTransferencia()">
+          <ArrowLeftRight :size="15" :stroke-width="2.4" />
+          Transferir
+        </button>
+        <button class="btn btn-primary btn-new-account" @click="abrirForm()">
+          <Plus :size="15" :stroke-width="2.4" />
+          Nueva cuenta
+        </button>
+      </div>
     </div>
 
     <!-- Hero: total en cuentas a todo el ancho -->
@@ -124,7 +130,7 @@
         </div>
     </Teleport> 
 
-    <!-- Modalde registrar un movimiento -->
+    <!-- Modal de registrar un movimiento -->
     <Teleport to="body"> 
       <div v-if="movModalVisible" class="modal-backdrop" @click.self="cerrarMovimientoModal">
       <div class="modal">
@@ -188,9 +194,58 @@
         </div>
       </div>
       </div>
+    </Teleport>
+
+    <!-- Modal de transferencia -->
+    <Teleport to="body"> 
+        <div v-if="transferVisible" class="overlay" @click.self="cerrarTransferencia">
+        <div class="modal">
+          <p class="modal-title"> Transferir entre cuentas </p>
+
+          <div class="field-group">
+            <label class="field-label">Desde </label>
+            <div class="select-wrap">
+             <select v-model="transferOrigenId" class="input">
+                <option :value="null" disabled>Elige una cuenta</option>
+                <option v-for="c in cuentas" :key="c.id" :value="c.id">
+                  {{ c.nombre }} · {{ fmt(c.saldo) }}
+                </option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Hacia</label>
+            <div class="select-wrap">
+              <select v-model="transferDestinoId" class="input">
+                <option :value="null" disabled>Elige una cuenta</option>
+                <option v-for="c in cuentasDestino" :key="c.id" :value="c.id">
+                  {{ c.nombre }} · {{ fmt(c.saldo) }}
+                </option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label"> Monto </label>
+            <CurrencyInput v-model="transferMonto" class="input" />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Descripción (opcional)</label>
+            <input v-model="transferDescripcion" maxlength="150" class="input" placeholder="ej. Compra en el supermercado" />
+          </div>
+
+          <div class="modal-actions">
+            <button class="btn" @click="cerrarTransferencia">Cancelar</button>
+            <button class="btn btn-primary" :disabled="!transferOrigenId || !transferDestinoId || transferMonto <= 0 || transferGuardando" @click="guardarTransferencia()">
+              {{ transferGuardando ? '…' : 'Transferir' }}
+            </button>
+          </div>
+        </div>
+        </div>
     </Teleport> 
    
-
     <ConfirmModal
       v-model="showConfirm"
       title="Eliminar cuenta"
@@ -201,9 +256,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, reactive, onMounted, type Component } from 'vue'
+import { ref, computed, reactive, onMounted, type Component, watch } from 'vue'
 import {
-  Plus, Pencil, Trash2, Landmark, PiggyBank, Wallet, Smartphone, CreditCard, Bitcoin, CircleDollarSign,
+  Plus, Pencil, Trash2, Landmark, PiggyBank, Wallet, Smartphone, CreditCard, Bitcoin, CircleDollarSign, ArrowLeftRight
 } from '@lucide/vue'
 import type { Cuenta, LineaCuenta, TipoCuenta } from '@/types'
 import { cuentasService } from '@/services/api'
@@ -341,6 +396,17 @@ const movMonto = ref(0)
 const movDescripcion = ref('')
 const movGuardando = ref(false)
 const movHistorial = ref<LineaCuenta[]>([])
+const transferVisible = ref(false)
+const transferOrigenId = ref<string | null>(null)
+const transferDestinoId = ref<string | null>(null)
+const transferMonto = ref(0)
+const transferDescripcion = ref('')
+const transferGuardando = ref(false)
+
+const cuentasDestino = computed(() => {
+  if (!transferOrigenId.value) return cuentas.value
+  return cuentas.value.filter(c => c.id !== transferOrigenId.value)
+})
 
 // Saldo corriente por línea: el historial viene del más nuevo al más viejo,
 // así que el saldo tras la línea i = saldo actual − suma de las líneas más nuevas.
@@ -353,6 +419,37 @@ const historialConSaldo = computed(() => {
     return { ...m, saldoTras }
   })
 })
+
+const abrirTransferencia = () => {
+  transferVisible.value = true
+  transferOrigenId.value = null
+  transferDestinoId.value = null
+  transferMonto.value = 0
+  transferDescripcion.value = ''
+}
+
+const cerrarTransferencia = () => {
+  transferVisible.value = false
+  transferOrigenId.value = null
+  transferDestinoId.value = null
+  transferMonto.value = 0
+  transferDescripcion.value = ''
+}
+
+async function guardarTransferencia() {
+  if (!transferOrigenId.value || !transferDestinoId.value || transferMonto.value <= 0) return
+  transferGuardando.value = true
+  try {
+    await cuentasService.transferir(transferOrigenId.value, transferDestinoId.value, transferMonto.value, transferDescripcion.value.trim() || undefined)
+    cerrarTransferencia()
+    await cargar()
+    toast.success('Transferencia registrada')
+  } catch (err: any) {
+    toast.error(err?.response?.data?.message || 'No se pudo registrar la transferencia')
+  } finally {
+    transferGuardando.value = false
+  }
+}
 
 async function abrirMovimientoModal(c: Cuenta) {
   movCuentaId.value = c.id!
@@ -399,12 +496,17 @@ async function guardarMovimiento() {
     if (idx !== -1) cuentas.value[idx] = data
     cerrarMovimientoModal()
     toast.success('Movimiento registrado')
-  } catch {
-    toast.error('No se pudo registrar el movimiento')
+  } catch (err: any) {
+    toast.error(err?.response?.data?.message || 'No se pudo registrar el movimiento')
   } finally {
     movGuardando.value = false
   }
 }
+
+watch(() => transferOrigenId.value, () => {
+  if (transferDestinoId.value === transferOrigenId.value) 
+    transferDestinoId.value = null
+})
 
 onMounted(cargar)
 </script>

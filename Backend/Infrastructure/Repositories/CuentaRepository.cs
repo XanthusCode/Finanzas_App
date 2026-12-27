@@ -17,7 +17,7 @@ namespace Finanzas.Infrastructure.Repositories
                 .ToListAsync();
 
         public async Task<Cuenta?> GetByIdAsync(Guid id, Guid userId) =>
-            await _db.Cuentas.FirstOrDefaultAsync(c => c.Id == id && c.UserId == userId);
+            await _db.Cuentas.FirstOrDefaultAsync(c => c.Id == id && c.UserId == userId && c.Activa);
 
         public async Task<Cuenta> CreateAsync(Cuenta cuenta)
         {
@@ -154,6 +154,13 @@ namespace Finanzas.Infrastructure.Repositories
             _db.MovimientosCuenta.Add(movimiento);
             await _db.SaveChangesAsync();
             return movimiento;
+        }
+
+        public async Task AddTransferenciaAsync(MovimientoCuenta retiro, MovimientoCuenta deposito)
+        {
+            _db.MovimientosCuenta.Add(retiro);
+            _db.MovimientosCuenta.Add(deposito);
+            await _db.SaveChangesAsync();
         }
 
         public async Task DeleteMovimientosByDeudaIdAsync(Guid deudaId)

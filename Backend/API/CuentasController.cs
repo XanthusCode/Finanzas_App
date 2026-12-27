@@ -1,6 +1,7 @@
 using Finanzas.Application.DTOs;
 using Finanzas.Application.Services;
 using Microsoft.AspNetCore.Mvc;
+using Finanzas.Application.Exceptions;
 
 namespace Finanzas.API;
 
@@ -56,5 +57,19 @@ public class CuentasController(CuentaService service) : BaseController
 
         var result = await _service.RegistrarMovimientoAsync(id, dto, UserId);
         return result is null ? NotFound() : Ok(result);
+    }
+
+    [HttpPost("transferencias")]
+    public async Task<IActionResult> Transferir([FromBody] CrearTransferenciaDto dto)
+    {
+        try
+        {
+            await _service.TransferirAsync(dto, UserId);
+            return NoContent();
+        }
+        catch (ReglaNegocioException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
     }
 }

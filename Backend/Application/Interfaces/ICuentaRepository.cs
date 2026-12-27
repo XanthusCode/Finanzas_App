@@ -10,11 +10,11 @@ namespace Finanzas.Application.Interfaces
         Task<Cuenta> CreateAsync(Cuenta cuenta);
         Task<Cuenta> UpdateAsync(Cuenta cuenta);
         Task DeleteAsync(Guid id);
-
         Task<Dictionary<Guid, decimal>> GetSaldosAsync(Guid userId);
         Task<IEnumerable<MovimientoCuenta>> GetMovimientosAsync(Guid cuentaId);
         Task<IEnumerable<LineaCuentaDto>> GetLedgerAsync(Guid cuentaId, Guid userId);
         Task<MovimientoCuenta> AddMovimientoAsync(MovimientoCuenta movimiento);
+        Task AddTransferenciaAsync(MovimientoCuenta retiro, MovimientoCuenta deposito);
         Task DeleteMovimientosByDeudaIdAsync(Guid deudaId);
     }
 }
