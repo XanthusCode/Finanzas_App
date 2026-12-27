@@ -178,7 +178,7 @@
             <div class="row-right">
               <span class="row-monto">{{ fmt(i.monto) }}</span>
               <div v-if="!i.deudaId" class="row-actions">
-                <button  class="icon-btn" title="Editar" aria-label="Editar ingreso" @click="abrirForm(i)">
+                <button class="icon-btn" title="Editar" aria-label="Editar ingreso" @click="abrirForm(i)">
                   <Pencil :size="14" :stroke-width="1.9" />
                 </button>
                 <button class="icon-btn danger" title="Eliminar" aria-label="Eliminar ingreso" @click="onDelete(i.id!)">

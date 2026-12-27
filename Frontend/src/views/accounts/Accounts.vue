@@ -233,7 +233,7 @@
 
           <div class="field-group">
             <label class="field-label">Descripción (opcional)</label>
-            <input v-model="transferDescripcion" maxlength="150" class="input" placeholder="ej. Compra en el supermercado" />
+            <input v-model="transferDescripcion" maxlength="150" class="input" placeholder="ej. Para el arriendo" />
           </div>
 
           <div class="modal-actions">

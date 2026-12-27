@@ -134,7 +134,7 @@ const categoriasFiltradas = computed(() => {
 })
 
 const kpis = computed(() => [
-  { label: busqueda.value ? 'Categorías encontradas' : 'Categorías', value: busqueda.value ? categoriasFiltradas.value.length : totalCategorias.value, icon: LayoutGrid,     color: 'var(--accent-strong)' },
+  { label: busqueda.value ? 'Encontradas' : 'Categorías', value: busqueda.value ? categoriasFiltradas.value.length : totalCategorias.value, icon: LayoutGrid,     color: 'var(--accent-strong)' },
   { label: 'Con gastos', value: conGastos.value,       icon: SquareActivity, color: 'var(--c-pos)' },
   {
     label: 'Sin gastos',
