@@ -20,6 +20,7 @@ dist/
 .agents
 skills-lock.json
 CLAUDE.md
+ROADMAP.md
 .env.*
 !.env.example
 
