@@ -203,13 +203,6 @@
       </div>
     </template>
 
-    <ConfirmModal
-      v-model="showConfirm"
-      title="Eliminar gasto"
-      message="¿Seguro que quieres eliminar este gasto? Esta acción no se puede deshacer."
-      @confirm="confirmDelete"
-    />
-
     <ScanReceiptModal v-model="showReciboModal" :datos="datosRecibo" @submit="onSubmitRecibo" />
   </div>
 </template>
@@ -226,7 +219,6 @@ import { useToast } from '@/composables/useToast'
 import { fmtCOP as fmt, exportExcel } from '@/utils'
 import type { Gasto, ReciboExtraido } from '@/types'
 import MonthSelector from '@/components/common/MonthSelector.vue'
-import ConfirmModal from '@/components/common/ConfirmModal.vue'
 import ExpenseForm from '@/components/expenses/ExpenseForm.vue'
 import ExpenseRow from '@/components/expenses/ExpenseRow.vue'
 import ScanReceiptModal from '@/components/expenses/ScanReceiptModal.vue'
@@ -242,8 +234,6 @@ const tipoAbierto     = ref<'FIJO' | 'VARIABLE' | null>(null)
 const editando        = ref<Gasto | null>(null)
 const saving          = ref(false)
 const copiando        = ref(false)
-const showConfirm     = ref(false)
-const pendingDeleteId = ref<string | null>(null)
 const busqueda        = ref('')
 const filtroCategoria = ref('')
 
@@ -304,21 +294,9 @@ async function onSubmit(gasto: Omit<Gasto, 'id'>) {
 }
 
 function onDelete(id: string) {
-  pendingDeleteId.value = id
-  showConfirm.value = true
-}
-
-async function confirmDelete() {
-  if (pendingDeleteId.value != null) {
-    try {
-      await store.eliminarGasto(pendingDeleteId.value)
-      toast.success('Gasto eliminado')
-    } catch {
-      toast.error('No se pudo eliminar el gasto')
-    } finally {
-      pendingDeleteId.value = null
-    }
-  }
+  const deshacer = store.eliminarGastoConDeshacer(id)
+  if (!deshacer) return
+  toast.withAction('Gasto eliminado', 'Deshacer', deshacer)
 }
 
 async function onImportCSV(e: Event) {

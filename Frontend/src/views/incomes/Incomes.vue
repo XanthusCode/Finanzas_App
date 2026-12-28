@@ -268,13 +268,6 @@
         </button>
       </div>
     </template>
-
-    <ConfirmModal
-      v-model="showConfirm"
-      title="Eliminar ingreso"
-      message="¿Seguro que quieres eliminar este ingreso?"
-      @confirm="confirmDelete"
-    />
   </div>
 </template>
 
@@ -290,7 +283,6 @@ import { useHighlightTransaction } from '@/composables/useHighlightTransaction'
 import { useToast } from '@/composables/useToast'
 import { fmtCOP as fmt, exportExcel } from '@/utils'
 import MonthSelector from '@/components/common/MonthSelector.vue'
-import ConfirmModal from '@/components/common/ConfirmModal.vue'
 import CurrencyInput from '@/components/common/CurrencyInput.vue'
 import { ingresoSchema } from '@/schemas'
 import type { Ingreso, FrecuenciaIngreso } from '@/types'
@@ -312,8 +304,6 @@ const FRECUENCIA_LABEL: Record<FrecuenciaIngreso, string> = {
 const showForm        = ref(false)
 const saving          = ref(false)
 const copiando        = ref(false)
-const showConfirm     = ref(false)
-const pendingDeleteId = ref<string | null>(null)
 const editando        = ref<Ingreso | null>(null)
 
 const form = reactive({
@@ -435,21 +425,9 @@ async function copiarRecurrentes() {
 }
 
 function onDelete(id: string) {
-  pendingDeleteId.value = id
-  showConfirm.value = true
-}
-
-async function confirmDelete() {
-  if (pendingDeleteId.value != null) {
-    try {
-      await store.eliminarIngreso(pendingDeleteId.value)
-      toast.success('Ingreso eliminado')
-    } catch {
-      toast.error('No se pudo eliminar el ingreso')
-    } finally {
-      pendingDeleteId.value = null
-    }
-  }
+  const deshacer = store.eliminarIngresoConDeshacer(id)
+  if (!deshacer) return
+  toast.withAction('Ingreso eliminado', 'Deshacer', deshacer)
 }
 
 function descargarExcel() {

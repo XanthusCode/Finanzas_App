@@ -131,6 +131,50 @@ promptIngresosRecurrentes.value = !ingresos.value.some(i => i.esRecurrente)
     await cargarResumen()
   }
 
+  function eliminarGastoConDeshacer(id: string) {
+    const gasto = gastos.value.find(g => g.id === id)    // 1. copia
+    if (!gasto) return
+
+    gastos.value = gastos.value.filter(g => g.id !== id)  // 2. esconder
+
+    const timer = setTimeout(async () => {                 // 3. esperar y borrar
+      try {
+        await gastosService.delete(id)
+        await cargarResumen()
+      } catch {
+        gastos.value.push(gasto)
+        toast.error('No se pudo eliminar el gasto')
+      }
+    }, 5000)
+
+    return () => {               // 4. deshacer
+      clearTimeout(timer)
+      gastos.value.push(gasto)
+    }
+  }
+
+  function eliminarIngresoConDeshacer(id: string) {
+    const ingreso = ingresos.value.find(i => i.id === id)    // 1. copia
+    if (!ingreso) return
+
+    ingresos.value = ingresos.value.filter(i => i .id !== id)  // 2. esconder
+
+    const timer = setTimeout(async () => {                 // 3. esperar y borrar
+      try {
+        await ingresosService.delete(id)
+        await cargarResumen()
+      } catch {
+        ingresos.value.push(ingreso)
+        toast.error('No se pudo eliminar el ingreso')
+      }
+    }, 5000)
+
+    return () => {               // 4. deshacer
+      clearTimeout(timer)
+      ingresos.value.push(ingreso)
+    }
+  }
+
   async function cargarRecibo(file: File) {
     const { data } = await gastosService.importarRecibo(file)
     await cargarDatos()
@@ -292,7 +336,7 @@ promptIngresosRecurrentes.value = !ingresos.value.some(i => i.esRecurrente)
     resumenAnual, cargarResumenAnual,
     tendencia, cargarTendencia,
     gastosPorCategoria, cargarGastosPorCategoria,
-    cargarDatos, agregarGasto, editarGasto, eliminarGasto, copiarRecurrentes, importarGastos, importarRecibo: cargarRecibo,
+    cargarDatos, agregarGasto, editarGasto, eliminarGasto, eliminarGastoConDeshacer, eliminarIngresoConDeshacer, copiarRecurrentes, importarGastos, importarRecibo: cargarRecibo,
     agregarIngreso, editarIngreso, eliminarIngreso, cambiarMes,
     presupuestos, cargarPresupuestos, guardarPresupuesto, eliminarPresupuesto,
     metas, cargarMetas, crearMeta, editarMeta, registrarMovimientoMeta, eliminarMeta, cargarHistorialMeta,
