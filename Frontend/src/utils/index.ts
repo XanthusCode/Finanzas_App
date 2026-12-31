@@ -1,6 +1,12 @@
 import { jwtDecode } from 'jwt-decode'
+import { usePrivacy } from '@/composables/usePrivacy'
+
+const { privado } = usePrivacy()
+const LA_REGEX = /\$\s?\d(?:[\d.,]*\d)?(?:\s?(?:k|mil|M|millones)\b)?/g
 
 export const fmtCOP = (n: number): string => {
+  if (isNaN(n)) return '$0'
+  if (privado.value === true) return '$ ••••'
   const abs = Math.round(Math.abs(n))
   return (n < 0 ? '-$' : '$') + abs.toLocaleString('es-CO')
 }
@@ -34,4 +40,9 @@ export const userFromToken = (token: string) => {
   const decoded = decodeToken(token)
   if (!decoded) return null
   return { email: decoded.email, nombre: decoded.nombre }
+}
+
+export const ocultarMontos = (texto: string): string => {
+  if (privado.value === false) return texto
+  return texto.replace(LA_REGEX, '$ ••••')
 }

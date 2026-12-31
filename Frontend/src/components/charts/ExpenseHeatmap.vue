@@ -27,6 +27,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { HeatmapDia } from '@/types'
+import { fmtCOP } from '@/utils'
+
 
 const props = defineProps<{ data: HeatmapDia[]; anio: number }>()
 
@@ -79,7 +81,7 @@ function colorFor(total: number) {
   return 'color-mix(in srgb, var(--red) 22%, transparent)'
 }
 
-const fmt = (n: number) => '$' + Math.round(n).toLocaleString('es-CO')
+const fmt = (n: number) => fmtCOP(n)
 </script>
 
 <style scoped>

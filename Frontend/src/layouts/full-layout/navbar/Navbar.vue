@@ -44,6 +44,18 @@
           </Transition>
         </button>
 
+        <button
+          class="icon-btn icon-btn--bordered"
+          :aria-label="privado === true ? 'Mostrar información' : 'Ocultar información'"
+          :title="privado === true ? 'Mostrar información' : 'Ocultar información'"
+          @click="togglePrivacy"
+        >
+          <Transition name="swap" mode="out-in">
+            <Eye v-if="privado === true" key="eye" :size="16" :stroke-width="1.9" />
+            <EyeOff v-else key="eye-off" :size="16" :stroke-width="1.9" />
+          </Transition>
+        </button>
+
         <span class="topbar-sep" aria-hidden="true" />
 
         <UserMenu />
@@ -56,10 +68,11 @@
 <script setup lang="ts">
 import { computed, ref, onMounted, onBeforeUnmount, type Component } from 'vue'
 import { useRoute } from 'vue-router'
-import { Sun, Moon, Menu, PanelLeftClose, PanelLeftOpen, ChevronRight, UserRound, Search } from '@lucide/vue'
+import { Sun, Moon, Menu, PanelLeftClose, PanelLeftOpen, ChevronRight, UserRound, Search, Eye, EyeOff } from '@lucide/vue'
 import UserMenu from '@/components/common/UserMenu.vue'
 import CommandPalette from '@/components/common/CommandPalette.vue'
 import { useAppearance } from '@/composables/useAppearance'
+import { usePrivacy } from '@/composables/usePrivacy'
 import { menu } from '../sidebar/sidebarItems'
 
 defineProps<{ collapsed?: boolean }>()
@@ -67,6 +80,7 @@ defineEmits(['toggle-sidebar'])
 
 const route = useRoute()
 const { theme, toggleTheme } = useAppearance()
+const { privado, toggle: togglePrivacy } = usePrivacy()
 
 // Rutas fuera del menú lateral
 const EXTRA_PAGES: Record<string, { group: string; title: string; icon: Component }> = {

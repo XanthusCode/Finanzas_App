@@ -18,6 +18,8 @@
 import { ref, onMounted, onBeforeUnmount, watch } from 'vue'
 import { Chart, BarController, BarElement, CategoryScale, LinearScale, Tooltip, type ScriptableContext } from 'chart.js'
 import { useAppearance } from '@/composables/useAppearance'
+import { fmtCOP } from '@/utils'
+import { usePrivacy } from '@/composables/usePrivacy'
 
 Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip)
 
@@ -32,14 +34,21 @@ const canvasRef = ref<HTMLCanvasElement>()
 let chart: Chart | null = null
 
 const { theme } = useAppearance()
+const { privado } = usePrivacy()
 
 function cssVar(name: string) {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim()
 }
 
-const fmtCOP = (n: number) => '$' + Math.round(n).toLocaleString('es-CO')
-const fmtCorto = (v: number) =>
-  v >= 1_000_000 ? (v / 1_000_000).toFixed(1) + 'M' : v >= 1000 ? (v / 1000) + 'k' : String(v)
+function fmtCorto(n: number) {
+  if (n === 0) return '$0'
+  if (privado.value === true) return '$ ••••'
+  const abs = Math.abs(n)
+  const sign = n < 0 ? '-' : ''
+  if (abs >= 1_000_000) return `${sign}$${(abs / 1_000_000).toLocaleString('es-CO', { maximumFractionDigits: 1 })}M`
+  if (abs >= 1_000)     return `${sign}$${Math.round(abs / 1_000).toLocaleString('es-CO')}k`
+  return `${sign}$${Math.round(abs)}`
+}
 
 // Degradado vertical sutil para colores hex (#rrggbb); otros formatos quedan sólidos
 function fondoBarra(color: string) {
@@ -120,7 +129,7 @@ function buildChart() {
 
 onMounted(buildChart)
 watch(() => props.datasets, buildChart, { deep: true })
-watch(theme, buildChart)
+watch([theme, privado], buildChart)
 onBeforeUnmount(() => chart?.destroy())
 </script>
 

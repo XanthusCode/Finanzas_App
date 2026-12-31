@@ -1,13 +1,13 @@
 <template>
   <div class="kpi">
     <div class="kpi-label">{{ label }}</div>
-    <div class="kpi-value" :style="{ color: color }">{{ formatted }}</div>
+    <div class="kpi-value" :style="{ color: color }">{{ fmtCOP(props.value) }}</div>
     <div v-if="sub" class="kpi-sub">{{ sub }}</div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { fmtCOP } from '@/utils'
 
 const props = defineProps<{
   label: string
@@ -15,10 +15,6 @@ const props = defineProps<{
   color?: string
   sub?: string
 }>()
-
-const formatted = computed(() =>
-  '$' + Math.round(props.value).toLocaleString('es-CO')
-)
 </script>
 
 <style scoped>

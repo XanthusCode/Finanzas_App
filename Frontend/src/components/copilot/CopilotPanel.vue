@@ -32,7 +32,7 @@
       </template>
 
       <div v-for="(m, i) in mensajes" :key="i" class="msg" :class="m.rol === 'user' ? 'user' : 'ai'">
-        <div class="bubble">{{ m.contenido }}</div>
+        <div class="bubble">{{ ocultarMontos(m.contenido) }}</div>
       </div>
 
       <div v-if="cargando" class="msg ai">
@@ -60,6 +60,7 @@
 import { ref, watch, nextTick } from 'vue'
 import { useCopilot } from '@/composables/useCopilot'
 import { BotMessageSquare } from '@lucide/vue'
+import { ocultarMontos } from '@/utils'
 
 const { abierto, mensajes, cargando, enviar, cerrar, limpiar } = useCopilot()
 

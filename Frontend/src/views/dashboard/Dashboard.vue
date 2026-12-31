@@ -70,7 +70,7 @@
         <!-- Cifra principal del mes: cuánto queda y cómo se reparte el ingreso -->
         <div class="kpi-card kpi-lead">
           <span class="kpi-label">Te queda este mes</span>
-          <span class="kpi-value kpi-value--lead" :class="{ 'kpi-value--neg': (resumen?.ahorro ?? 0) < 0 }">{{ fmtAnim(counters.ahorro) }}</span>
+          <span class="kpi-value kpi-value--lead" :class="{ 'kpi-value--neg': (resumen?.ahorro ?? 0) < 0 }">{{ fmtCOP(counters.ahorro) }}</span>
           <span v-if="variacion?.ahorro" class="kpi-change" :class="variacion.ahorro.esBueno ? 'is-good' : 'is-bad'">
             {{ fmtCambio(variacion.ahorro.v) }} vs {{ mesAnteriorCorto }}
           </span>
@@ -87,7 +87,7 @@
         </div>
         <div v-for="k in kpiCards" :key="k.key" class="kpi-card">
           <span class="kpi-label">{{ k.label }}</span>
-          <span class="kpi-value">{{ fmtAnim(k.value) }}</span>
+          <span class="kpi-value">{{ fmtCOP(k.value) }}</span>
           <span v-if="k.variacion" class="kpi-change" :class="k.variacion.esBueno ? 'is-good' : 'is-bad'">
             {{ fmtCambio(k.variacion.v) }} vs {{ mesAnteriorCorto }}
           </span>
@@ -111,7 +111,7 @@
             </template>
             <template v-else>
               <div class="kpi-label" style="margin-bottom: 0.5rem">Balance {{ store.anioActual }}</div>
-              <div class="anual-big">{{ fmtAnim(counters.ahorroAnual) }}</div>
+              <div class="anual-big">{{ fmtCOP(counters.ahorroAnual) }}</div>
               <div class="anual-meta">de {{ fmt(store.resumenAnual?.totalIngresos) }} en ingresos este año</div>
               <RouterLink to="/cuentas" class="anual-cta">Crea tus cuentas para ver tu dinero real</RouterLink>
             </template>
@@ -257,6 +257,13 @@
         <div class="card" style="opacity: 0; max-height: 400px; overflow-y: auto">
           <p class="card-title">Distribución del mes</p>
           <div class="donut-section">
+            <DonutChart
+              :labels="donut.labels"
+              :data="donut.data"
+              :colors="donut.colors"
+              :center-label="pct(resumen?.ahorro, resumen?.totalIngresos) + '%'"
+            />
+
             <div class="donut-legend">
               <div v-for="item in distribucion" :key="item.label" class="legend-row">
                 <div class="legend-left">
@@ -378,18 +385,21 @@ import {
 import { useFinanceStore } from '@/stores/finance'
 import MonthSelector from '@/components/common/MonthSelector.vue'
 import DebtsAlert from '@/components/common/DebtsAlert.vue'
+import DonutChart from '@/components/charts/DonutChart.vue'
 import BarChart from '@/components/charts/BarChart.vue'
-import ExpenseHeatmap from '@/components/charts/ExpenseHeatmap.vue'
 import EmptyStart from '@/components/common/EmptyStart.vue'
 import { useMonthlyBudget } from '@/composables/useMonthlyBudget'
 import { COLOR_PALETTE } from '@/composables/useCategoryOptions'
 import { resumenService, gastosService } from '@/services/api'
 import type { Suscripcion, HeatmapDia } from '@/types'
+import { fmtCOP } from '@/utils'
+import { usePrivacy } from '@/composables/usePrivacy'
 
 const MESES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic']
 
 const store = useFinanceStore()
 const resumen = computed(() => store.resumen)
+const { privado } = usePrivacy()
 
 // Estado vacío: el mes no tiene ni ingresos ni gastos. Si además el año está en cero
 // y no hay cuentas, se asume usuario nuevo y se muestra la bienvenida.
@@ -436,6 +446,15 @@ const distribucion = computed(() => [
   { label: 'Te queda',           val: resumen.value?.ahorro         ?? 0, color: 'var(--c-pos)' },
 ])
 
+// En un computed (no .map en el template): así los arrays solo cambian cuando cambia
+// el resumen, y no en cada repintado del Dashboard (el contador animado repinta
+// en cada frame y la dona se destruiría y recrearía sin parar)
+const donut = computed(() => ({
+  labels: distribucion.value.map(i => i.label),
+  data:   distribucion.value.map(i => i.val),
+  colors: distribucion.value.map(i => i.color),
+}))
+
 const variacion = computed(() => {
   const ant = store.resumenAnterior
   const act = resumen.value
@@ -474,6 +493,7 @@ const kpiCards = computed(() => [
 
 // "oct", "nov"…: referencia de los cambios ("+3% vs oct")
 const mesAnteriorCorto = computed(() => (MESES[(store.mesActual + 10) % 12] ?? '').toLowerCase())
+
 const fmtCambio = (v: number) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v) + '%'
 
 const healthLabel = computed(() => {
@@ -567,12 +587,13 @@ watch(() => store.resumenAnual, (val) => {
   setTimeout(() => { progressWidth.value = Math.min(val.pctAhorro ?? 0, 100) }, 500)
 }, { flush: 'post' })
 
-const fmt     = (n?: number) => n != null ? '$' + Math.round(n).toLocaleString('es-CO') : '$0'
-const fmtAnim = (n: number)  => '$' + Math.round(n).toLocaleString('es-CO')
-const pct     = (a?: number, b?: number) => (a && b) ? Math.round(a / b * 100) : 0
+const fmt = (n?: number) => fmtCOP(n ?? 0)
+const pct = (a?: number, b?: number) => (a && b) ? Math.round(a / b * 100) : 0
 
 // $200k / $1,2M para las tarjetas compactas
 function fmtCorto(n: number) {
+  if (n === 0) return '$0'
+  if (privado.value === true) return '$ ••••'
   const abs = Math.abs(n)
   const sign = n < 0 ? '-' : ''
   if (abs >= 1_000_000) return `${sign}$${(abs / 1_000_000).toLocaleString('es-CO', { maximumFractionDigits: 1 })}M`
